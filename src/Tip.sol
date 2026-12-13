@@ -5,11 +5,11 @@ contract Tip {
     address public owner;
     address public lastTipper;
     uint256 public lastTip;
-    
+
     constructor() {
         owner = msg.sender;
     }
-    
+
     function tip() external payable {
         require(msg.value >= 0.001 ether, "Tip too small");
         lastTipper = msg.sender;
