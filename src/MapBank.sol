@@ -4,7 +4,7 @@ pragma solidity ^0.8.20;
 contract MapBank {
     mapping(address => uint256) public balances;
 
-    error TooSmall(uint256 sent, uint minimum);
+    error TooSmall(uint256 sent, uint256 minimum);
 
     event Deposited(address indexed who, uint256 amount);
 
@@ -19,5 +19,4 @@ contract MapBank {
     function balanceOf(address who) public view returns (uint256) {
         return balances[who];
     }
-
 }
