@@ -13,7 +13,7 @@ contract MapBankTest is Test {
         mapBank = new MapBank();
     }
 
-    function test_Deposit() public {
+    function test_DepositDifferentAccount() public {
         vm.deal(alice, 1 ether);
         vm.deal(bob, 1 ether);
 
@@ -36,5 +36,11 @@ contract MapBankTest is Test {
         emit Deposited(alice, 0.001 ether);
         vm.prank(alice);
         mapBank.deposit{value: 0.001 ether}(); // the real call
+    }
+
+    function test_DepositMinimun() public {
+        vm.deal(alice, 1 ether);
+        vm.prank(alice);
+        mapBank.deposit{value: 0.00001 ether}();
     }
 }

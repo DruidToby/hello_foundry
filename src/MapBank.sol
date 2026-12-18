@@ -4,9 +4,14 @@ pragma solidity ^0.8.20;
 contract MapBank {
     mapping(address => uint256) public balances;
 
+    error TooSmall(uint256 sent, uint minimum);
+
     event Deposited(address indexed who, uint256 amount);
 
     function deposit() public payable {
+        if (msg.value < 0.001 ether) {
+            revert TooSmall(msg.value, 0.001 ether);
+        }
         balances[msg.sender] += msg.value;
         emit Deposited(msg.sender, msg.value);
     }
