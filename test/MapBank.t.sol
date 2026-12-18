@@ -7,6 +7,7 @@ contract MapBankTest is Test {
     MapBank mapBank;
     address alice = makeAddr("alice");
     address bob = makeAddr("bob");
+    event Deposited(address indexed who, uint256 amount);
 
     function setUp() public {
         mapBank = new MapBank();
@@ -27,5 +28,13 @@ contract MapBankTest is Test {
         assertEq(mapBank.balanceOf(alice), 0.001 ether);
         assertEq(mapBank.balanceOf(bob), 0.002 ether);
         assertEq(mapBank.balanceOf(address(this)), 0.003 ether);
+    }
+
+    function test_DepositEmitsEvent() public {
+        vm.deal(alice, 1 ether);
+        vm.expectEmit(true, false, false, true);
+        emit Deposited(alice, 0.001 ether);
+        vm.prank(alice);
+        mapBank.deposit{value: 0.001 ether}(); // the real call
     }
 }
