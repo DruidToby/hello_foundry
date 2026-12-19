@@ -7,6 +7,7 @@ contract MapBankTest is Test {
     MapBank mapBank;
     address alice = makeAddr("alice");
     address bob = makeAddr("bob");
+
     event Deposited(address indexed who, uint256 amount);
 
     function setUp() public {
@@ -38,9 +39,27 @@ contract MapBankTest is Test {
         mapBank.deposit{value: 0.001 ether}(); // the real call
     }
 
-    // function test_DepositMinimun() public {
-    //     vm.deal(alice, 1 ether);
-    //     vm.prank(alice);
-    //     mapBank.deposit{value: 0.00001 ether}();
-    // }
+    function test_DepositMinimum() public {
+        vm.deal(alice, 1 ether);
+        vm.prank(alice);
+        vm.expectRevert();
+        mapBank.deposit{value: 0.00001 ether}();
+    }
+
+    function test_DepositOneWeiBelowMinimum() public {
+        uint256 min = mapBank.MIN_DEPOSIT();
+        vm.deal(alice, 1 ether);
+        vm.prank(alice);
+        vm.expectRevert();
+        mapBank.deposit{value: min - 1}();
+    }
+
+    function test_DepositExactlyMinimum() public {
+        uint256 min = mapBank.MIN_DEPOSIT();
+        vm.deal(alice, 1 ether);
+        vm.prank(alice);
+        vm.expectRevert();
+        mapBank.deposit{value: min}();
+        assertEq(mapBank.balanceOf(alice), min);
+    }
 }
