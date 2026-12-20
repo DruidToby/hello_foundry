@@ -50,7 +50,7 @@ contract MapBankTest is Test {
         uint256 min = mapBank.MIN_DEPOSIT();
         vm.deal(alice, 1 ether);
         vm.prank(alice);
-        vm.expectRevert();
+        vm.expectRevert(abi.encodeWithSelector(MapBank.TooSmall.selector, min - 1, min));
         mapBank.deposit{value: min - 1}();
     }
 
@@ -58,7 +58,6 @@ contract MapBankTest is Test {
         uint256 min = mapBank.MIN_DEPOSIT();
         vm.deal(alice, 1 ether);
         vm.prank(alice);
-        vm.expectRevert();
         mapBank.deposit{value: min}();
         assertEq(mapBank.balanceOf(alice), min);
     }
