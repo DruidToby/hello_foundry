@@ -61,4 +61,48 @@ contract MapBankTest is Test {
         mapBank.deposit{value: min}();
         assertEq(mapBank.balanceOf(alice), min);
     }
+
+    function test_withdraw() public {
+        vm.deal(alice, 1 ether);
+        uint256 before = alice.balance;
+        vm.prank(alice);
+        mapBank.deposit{value: 0.1 ether}();
+        vm.prank(alice);
+        mapBank.withdraw(0.1 ether);
+        uint256 apres = alice.balance;
+        assertEq(mapBank.balances(alice), 0);
+        assertEq(before, apres);
+    }
+
+    function test_WithdrawPartial() public {
+        vm.deal(alice, 1 ether);
+        uint256 balanceEthBeforeInteraction = alice.balance;
+        uint256 balanceBankBeforeInteraction = mapBank.balances(alice);
+
+        vm.prank(alice);
+        mapBank.deposit{value: 1 ether}();
+        uint256 balanceEthAfterDeposit = alice.balance;
+        uint256 balanceBankAfterDeposit = mapBank.balances(alice);
+
+        vm.prank(alice);
+        mapBank.withdraw(0.1 ether);
+        uint256 balanceEthAfterWithdraw = alice.balance;
+        uint256 balanceBankAfterWithdraw = mapBank.balances(alice);
+
+        assertEq(balanceEthBeforeInteraction, 1 ether);
+        assertEq(balanceBankBeforeInteraction, 0);
+        assertEq(balanceEthAfterDeposit, 0);
+        assertEq(balanceBankAfterDeposit, 1 ether);
+        assertEq(balanceEthAfterWithdraw, 0.1 ether);
+        assertEq(balanceBankAfterWithdraw, 0.9 ether);
+    }
+
+    function test_WithdrawOneWeiTooMuch() public {
+        vm.deal(alice, 1 ether);
+        vm.prank(alice);
+        mapBank.deposit{value: 0.1 ether}();
+        vm.expectRevert(abi.encodeWithSelector(MapBank.NotEnough.selector, 0.1 ether + 1, 0.1 ether));
+        vm.prank(alice);
+        mapBank.withdraw(0.1 ether + 1);
+    }
 }
