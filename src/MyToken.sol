@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.30;
+
+contract MyToken {
+    uint256 public totalSupply;
+    mapping(address => uint256) public balanceOf;
+    string public constant name = "Non Slippage Asset";
+    string public constant symbol = "NSA";
+    uint8 public constant decimals = 18;
+
+    error InsufficientBalance(uint256 has, uint256 asked);
+    event Transfer(address indexed from, address indexed to, uint256 value);
+
+    constructor(uint256 initialSupply) {
+        totalSupply = initialSupply;
+        balanceOf[msg.sender] = initialSupply;
+    }
+
+    function transfer(address to, uint256 amount) public returns (bool) {
+        if (amount > balanceOf[msg.sender]) revert InsufficientBalance(balanceOf[msg.sender], amount);
+        balanceOf[msg.sender] -= amount;
+        balanceOf[to] += amount;
+        emit Transfer(msg.sender, to, amount);
+        return true;
+    }
+}
